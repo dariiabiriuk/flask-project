@@ -27,6 +27,16 @@ def init_db():
 with app.app_context():
     init_db()
 
+@app.before_request
+def load_logged_in_user():
+    user_id = session.get('user_id')
+    if user_id is None:
+        g.user = None
+    else:
+        g.user = get_db().execute(
+            'SELECT * FROM user WHERE id = ?', (user_id,)
+        ).fetchone()
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -42,3 +52,9 @@ def login():
 @app.route('/debug-db')
 def debug_db():
     return "Тестове з'єднання успішне!"
+
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('index'))
