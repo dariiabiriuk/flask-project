@@ -1,6 +1,7 @@
 import sqlite3
 import os
 from flask import Flask, render_template, request, redirect, url_for, g, session
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = 'super-secret-key-for-pet-project'
@@ -35,8 +36,22 @@ def index():
 def register():
     return render_template('register.html')
 
-@app.route('/login')
+@app.route('/login', methods=('GET', 'POST'))
 def login():
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        db = get_db()
+
+        user = db.execute(
+            'SELECT * FROM user WHERE username = ?', (username,)
+        ).fetchone()
+        if user is None or not check_password_hash(user['password_hash'], password):
+            return "Невірний логін або пароль."
+        session.clear()
+        session['user_id'] = user['id']
+        return redirect(url_for('index'))
+
     return render_template('login.html')
 
 @app.route('/debug-db')
