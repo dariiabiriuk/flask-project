@@ -55,7 +55,7 @@ def register():
         try:
             db.execute(
                 "INSERT INTO user (username, password_hash) VALUES (?, ?)",
-                (username, generate_password_hash(password, method='pdkdf2:sha256')),
+                (username, generate_password_hash(password, method='pbkdf2:sha256')),
             )
             db.commit()
         except db.IntegrityError:
